@@ -1,0 +1,24 @@
+{
+  "title": "Tour de demonstração",
+  "start": "salao",
+  "nodes": [
+    {
+      "id": "salao",
+      "name": "Salão",
+      "panorama": "media/salao/pano.jpg",
+      "thumbnail": "media/salao/thumb.jpg",
+      "links": [
+        { "nodeId": "deck", "position": { "yaw": "-106deg", "pitch": "-4deg" } }
+      ]
+    },
+    {
+      "id": "deck",
+      "name": "Deck",
+      "panorama": "media/deck/pano.jpg",
+      "thumbnail": "media/deck/thumb.jpg",
+      "links": [
+        { "nodeId": "salao", "position": { "yaw": "125deg", "pitch": "-18deg" } }
+      ]
+    }
+  ]
+}

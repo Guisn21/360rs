@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tour 360</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/virtual-tour-plugin@5.15.1/index.css">
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; font-family: system-ui, sans-serif; }
+    #viewer { position: absolute; inset: 0; }
+    #erro { color: #fff; padding: 24px; display: none; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
+      "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.module.js",
+      "@photo-sphere-viewer/markers-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.module.js",
+      "@photo-sphere-viewer/virtual-tour-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/virtual-tour-plugin@5.15.1/index.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="viewer"></div>
+  <p id="erro"></p>
+  <script type="module">
+    import { Viewer } from '@photo-sphere-viewer/core';
+    import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
+    import { VirtualTourPlugin } from '@photo-sphere-viewer/virtual-tour-plugin';
+
+    const params = new URLSearchParams(location.search);
+    const tourId = params.get('tour') || 'demo';
+
+    function erro(msg) {
+      const el = document.getElementById('erro');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    if (!/^[a-z0-9-]+$/i.test(tourId)) {
+      erro('Tour inválido.');
+      throw new Error('tour inválido');
+    }
+
+    const base = `tours/${tourId}/`;
+    let tour;
+    try {
+      const res = await fetch(base + 'tour.json');
+      if (!res.ok) throw new Error(res.status);
+      tour = await res.json();
+    } catch (e) {
+      erro('Não foi possível carregar este tour.');
+      throw e;
+    }
+    document.title = tour.title || 'Tour 360';
+
+    const nodes = tour.nodes.map((n) => ({
+      ...n,
+      panorama: base + n.panorama,
+      thumbnail: n.thumbnail ? base + n.thumbnail : undefined,
+      caption: n.name,
+    }));
+
+    window.viewer = new Viewer({
+      container: 'viewer',
+      loadingTxt: 'Carregando...',
+      defaultZoomLvl: 0,
+      navbar: ['zoom', 'move', 'caption', 'fullscreen'],
+      lang: {
+        zoom: 'Zoom', zoomOut: 'Diminuir zoom', zoomIn: 'Aumentar zoom',
+        moveUp: 'Para cima', moveDown: 'Para baixo', moveLeft: 'Para a esquerda', moveRight: 'Para a direita',
+        fullscreen: 'Tela cheia', close: 'Fechar', twoFingers: 'Use dois dedos para navegar',
+        ctrlZoom: 'Use Ctrl + rolagem para dar zoom', loadError: 'Não foi possível carregar a foto',
+      },
+      plugins: [
+        MarkersPlugin,
+        [VirtualTourPlugin, {
+          positionMode: 'manual',
+          renderMode: '2d',
+          nodes,
+          startNodeId: tour.start,
+          preload: true,
+        }],
+      ],
+    });
+  </script>
+</body>
+</html>

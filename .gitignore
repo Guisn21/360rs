@@ -1,0 +1,3 @@
+# Fotos e vídeos ficam fora do Git (repositório público e arquivos pesados).
+tours/*/media/
+node_modules/

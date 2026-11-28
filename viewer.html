@@ -11,6 +11,21 @@
     html, body { margin: 0; height: 100%; background: #000; font-family: system-ui, sans-serif; }
     #viewer { position: absolute; inset: 0; }
     #erro { color: #fff; padding: 24px; display: none; }
+    /* Capa: aparece quando o tour está incorporado em outro site; o tour só carrega ao clicar. */
+    #capa {
+      position: absolute; inset: 0; display: none; cursor: pointer; border: 0; padding: 0; width: 100%;
+      background: #111 center / cover no-repeat; color: #fff; font: inherit;
+    }
+    #capa::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,.05) 60%); }
+    #capa .conteudo { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 20px; display: flex; align-items: center; gap: 14px; text-align: left; }
+    #capa .play {
+      flex: none; width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.92); color: #111;
+      display: grid; place-items: center; font-weight: 700; font-size: 15px; transition: transform .15s;
+    }
+    #capa:hover .play, #capa:focus-visible .play { transform: scale(1.08); }
+    #capa:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+    #capa .titulo { font-size: 18px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+    #capa .sub { font-size: 14px; opacity: .9; }
   </style>
   <script type="importmap">
   {
@@ -25,6 +40,12 @@
 </head>
 <body>
   <div id="viewer"></div>
+  <button id="capa" type="button" aria-label="Abrir tour 360">
+    <span class="conteudo">
+      <span class="play">360°</span>
+      <span><span class="titulo"></span><br><span class="sub">Clique para fazer o tour virtual</span></span>
+    </span>
+  </button>
   <p id="erro"></p>
   <script type="module">
     import { Viewer } from '@photo-sphere-viewer/core';
@@ -64,6 +85,27 @@
       caption: n.name,
     }));
 
+    // Capa: padrão quando a página está dentro de um iframe (site de terceiro).
+    // ?capa=1 força a capa, ?capa=0 abre o tour direto.
+    const dentroDeIframe = window.self !== window.top;
+    const usarCapa = params.get('capa') === '1' || (dentroDeIframe && params.get('capa') !== '0');
+
+    if (usarCapa) {
+      const inicio = nodes.find((n) => n.id === tour.start) || nodes[0];
+      const imgCapa = tour.capa ? base + tour.capa : inicio.thumbnail;
+      const capa = document.getElementById('capa');
+      if (imgCapa) capa.style.backgroundImage = `url("${imgCapa}")`;
+      capa.querySelector('.titulo').textContent = tour.title || 'Tour 360';
+      capa.style.display = 'block';
+      capa.addEventListener('click', () => {
+        capa.style.display = 'none';
+        abrirTour();
+      }, { once: true });
+    } else {
+      abrirTour();
+    }
+
+    function abrirTour() {
     window.viewer = new Viewer({
       container: 'viewer',
       loadingTxt: 'Carregando...',
@@ -86,6 +128,7 @@
         }],
       ],
     });
+    }
   </script>
 </body>
 </html>

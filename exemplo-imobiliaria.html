@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exemplo: página de imóvel com tour 360</title>
+  <!-- Página fictícia, só para testar como o tour aparece no site de uma imobiliária. -->
+  <style>
+    body { margin: 0; font: 16px/1.5 Georgia, serif; color: #222; background: #fbfaf7; }
+    header { background: #24423a; color: #fff; padding: 14px 16px; font-weight: 700; letter-spacing: .02em; }
+    main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 18px; }
+    h1 { margin: 0; font-size: 26px; }
+    .preco { font-size: 22px; color: #24423a; font-weight: 700; }
+    .fotos { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+    .fotos .mini { display: grid; gap: 10px; }
+    .fotos .mini div { background: #d9d4c7; border-radius: 8px; aspect-ratio: 4/3; display: grid; place-items: center; color: #6b6658; font: 14px system-ui, sans-serif; }
+    @media (max-width: 640px) { .fotos { grid-template-columns: 1fr; } .fotos .mini { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header>Imobiliária Exemplo</header>
+  <main>
+    <h1>Apartamento com 2 quartos, 68 m²</h1>
+    <div class="preco">R$ 520.000</div>
+    <section class="fotos" aria-label="Fotos do imóvel">
+      <!-- Código copiado de gerar-embed.html: -->
+      <iframe src="viewer.html?tour=demo" title="Tour virtual 360" loading="lazy" allow="fullscreen; accelerometer; gyroscope" allowfullscreen style="width:100%;max-width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:8px;" height="450"></iframe>
+      <div class="mini"><div>Foto 1</div><div>Foto 2</div></div>
+    </section>
+    <p>Texto da descrição do imóvel. O visitante faz o tour sem sair desta página.</p>
+  </main>
+</body>
+</html>

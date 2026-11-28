@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Código para incorporar o tour</title>
+  <style>
+    :root { --bg: #f6f7f9; --card: #fff; --fg: #1b1f24; --muted: #5b6470; --borda: #d8dde3; --acento: #1f6feb; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; display: grid; gap: 20px; }
+    h1 { font-size: 24px; margin: 0; }
+    p { margin: 0; color: var(--muted); }
+    label { font-weight: 600; display: block; margin-bottom: 6px; }
+    input, textarea { width: 100%; box-sizing: border-box; font: 14px/1.4 ui-monospace, monospace; padding: 10px; border: 1px solid var(--borda); border-radius: 8px; background: var(--card); color: var(--fg); }
+    textarea { height: 120px; resize: vertical; }
+    button { justify-self: start; font: inherit; font-weight: 600; padding: 10px 18px; border: 0; border-radius: 8px; background: var(--acento); color: #fff; cursor: pointer; }
+    .previa { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 16px; display: grid; gap: 10px; }
+    #status { color: var(--muted); font-size: 14px; min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Código para incorporar o tour</h1>
+    <p>Escolha o tour, copie o código e envie para a imobiliária. Ela cola o código na página do imóvel, no lugar onde o tour deve aparecer.</p>
+
+    <div>
+      <label for="tour">Identificador do tour</label>
+      <input id="tour" value="demo" autocomplete="off">
+    </div>
+
+    <div>
+      <label for="codigo">Código para a imobiliária</label>
+      <textarea id="codigo" readonly></textarea>
+    </div>
+    <button id="copiar" type="button">Copiar código</button>
+    <div id="status" role="status"></div>
+
+    <div class="previa">
+      <strong>Prévia: é assim que aparece no site da imobiliária</strong>
+      <div id="area"></div>
+    </div>
+  </main>
+  <script>
+    const inp = document.getElementById('tour');
+    const txt = document.getElementById('codigo');
+    const area = document.getElementById('area');
+    const status = document.getElementById('status');
+    // Endereço onde esta plataforma está publicada (ex.: https://seu-dominio.com/)
+    const base = new URL('.', location.href).href;
+
+    function codigo(id) {
+      const src = `${base}viewer.html?tour=${encodeURIComponent(id)}`;
+      return `<iframe src="${src}" title="Tour virtual 360" loading="lazy" allow="fullscreen; accelerometer; gyroscope" allowfullscreen style="width:100%;max-width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:8px;" height="450"></iframe>`;
+    }
+
+    function atualizar() {
+      const id = inp.value.trim();
+      if (!/^[a-z0-9-]+$/i.test(id)) { txt.value = ''; area.innerHTML = ''; status.textContent = 'Use só letras, números e hífen.'; return; }
+      status.textContent = '';
+      txt.value = codigo(id);
+      area.innerHTML = txt.value;
+    }
+
+    inp.addEventListener('change', atualizar);
+    document.getElementById('copiar').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(txt.value); status.textContent = 'Código copiado.'; }
+      catch { txt.select(); status.textContent = 'Selecionei o código: use Ctrl+C (ou Cmd+C) para copiar.'; }
+    });
+    atualizar();
+  </script>
+</body>
+</html>

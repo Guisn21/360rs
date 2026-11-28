@@ -2,13 +2,18 @@
 
 Plataforma para publicar fotos 360 (Insta360 X6) e tours virtuais que podem ser incorporados em sites de terceiros, como a página de um imóvel numa imobiliária.
 
-## Estado atual (passo 1 de 4)
+## Estado atual (passo 2 de 4)
 
 - `viewer.html?tour=<id>`: visualizador 360 com navegação entre cômodos (pontos clicáveis na imagem). Usa [Photo Sphere Viewer](https://photo-sphere-viewer.js.org/) 5.15.1, carregado de CDN, sem etapa de build.
 - `tours/<id>/tour.json`: define os cômodos de um tour e as ligações entre eles.
 - `scripts/preparar_foto.py`: reduz a foto exportada da câmera para a web e gera uma miniatura.
 
-Próximos passos: código de embed com miniatura (passo 2), painel privado de upload (passo 3), hospedagem gratuita (passo 4).
+- `gerar-embed.html`: gera o código que a imobiliária cola na página do imóvel. Dentro do site dela aparece uma capa com miniatura; o tour (e as fotos pesadas) só carrega quando o visitante clica.
+- `exemplo-imobiliaria.html`: página fictícia de imóvel para testar como o tour aparece.
+
+Na `viewer.html`, a capa aparece automaticamente quando a página está dentro de um iframe. `?capa=1` força a capa e `?capa=0` abre o tour direto. O campo opcional `"capa"` no `tour.json` escolhe outra imagem de capa (o padrão é a miniatura do primeiro cômodo).
+
+Próximos passos: painel privado de upload (passo 3), hospedagem gratuita (passo 4).
 
 ## Preparar as fotos
 

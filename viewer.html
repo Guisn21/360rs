@@ -81,8 +81,8 @@
     const nodes = tour.nodes.map((n) => ({
       ...n,
       panorama: base + n.panorama,
-      thumbnail: n.thumbnail ? base + n.thumbnail : undefined,
-      caption: n.name,
+      // Sem "thumbnail" aqui: as setas mostram só o nome do cômodo, sem miniatura.
+      thumbnail: undefined,
     }));
 
     // Capa: padrão quando a página está dentro de um iframe (site de terceiro).
@@ -92,7 +92,8 @@
 
     if (usarCapa) {
       const inicio = nodes.find((n) => n.id === tour.start) || nodes[0];
-      const imgCapa = tour.capa ? base + tour.capa : inicio.thumbnail;
+      const capaNo = tour.nodes.find((n) => n.id === inicio.id);
+      const imgCapa = tour.capa ? base + tour.capa : (capaNo.thumbnail ? base + capaNo.thumbnail : null);
       const capa = document.getElementById('capa');
       if (imgCapa) capa.style.backgroundImage = `url("${imgCapa}")`;
       capa.querySelector('.titulo').textContent = tour.title || 'Tour 360';
@@ -127,6 +128,10 @@
           preload: true,
         }],
       ],
+    });
+    // Nome do cômodo atual na barra inferior (fora da seta, para não repetir o nome no balão).
+    window.viewer.getPlugin(VirtualTourPlugin).addEventListener('node-changed', ({ node }) => {
+      window.viewer.setOption('caption', node.name || '');
     });
     }
   </script>

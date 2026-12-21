@@ -5,87 +5,101 @@
   {
    "id": "p005",
    "name": "Sala de estar",
-   "panorama": "media/p005/pano.jpg",
-   "thumbnail": "media/p005/thumb.jpg",
    "links": [
     {
      "nodeId": "p020",
      "position": {
-      "yaw": "0deg",
-      "pitch": "-12deg"
+      "yaw": 0.0,
+      "pitch": -0.2094
      }
     },
     {
      "nodeId": "p006",
      "position": {
-      "yaw": "178deg",
-      "pitch": "-10deg"
+      "yaw": 3.0432,
+      "pitch": -0.0882
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 0.0411,
+    "pitch": -0.138,
+    "zoom": 0.0
+   }
   },
   {
    "id": "p020",
    "name": "Sacada",
-   "panorama": "media/p020/pano.jpg",
-   "thumbnail": "media/p020/thumb.jpg",
    "links": [
     {
      "nodeId": "p005",
      "position": {
-      "yaw": "-160deg",
-      "pitch": "-15deg"
+      "yaw": -2.7925,
+      "pitch": -0.2618
      }
     },
     {
      "nodeId": "p021",
      "position": {
-      "yaw": "100deg",
-      "pitch": "-20deg"
+      "yaw": 1.8765,
+      "pitch": -0.2357
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 5.9497,
+    "pitch": -0.1755,
+    "zoom": 0.0
+   }
   },
   {
    "id": "p021",
    "name": "Sacada",
-   "panorama": "media/p021/pano.jpg",
-   "thumbnail": "media/p021/thumb.jpg",
    "links": [
     {
      "nodeId": "p020",
      "position": {
-      "yaw": "-112deg",
-      "pitch": "-25deg"
+      "yaw": 4.981,
+      "pitch": -0.1435
+     }
+    },
+    {
+     "nodeId": "p008",
+     "position": {
+      "yaw": 3.7435,
+      "pitch": -0.2828
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 4.9136,
+    "pitch": -0.2225,
+    "zoom": 0.0
+   }
   },
   {
    "id": "p006",
    "name": "Sala de jantar",
-   "panorama": "media/p006/pano.jpg",
-   "thumbnail": "media/p006/thumb.jpg",
    "links": [
     {
      "nodeId": "p005",
      "position": {
-      "yaw": "15deg",
-      "pitch": "-8deg"
+      "yaw": 0.4604,
+      "pitch": -0.1073
      }
     },
     {
      "nodeId": "p007",
      "position": {
-      "yaw": "55deg",
-      "pitch": "-10deg"
+      "yaw": 1.3311,
+      "pitch": -0.1555
      }
     },
     {
      "nodeId": "p009",
      "position": {
-      "yaw": "-145deg",
-      "pitch": "-8deg"
+      "yaw": 4.0237,
+      "pitch": -0.1858
      }
     }
    ]
@@ -93,208 +107,289 @@
   {
    "id": "p007",
    "name": "Cozinha",
-   "panorama": "media/p007/pano.jpg",
-   "thumbnail": "media/p007/thumb.jpg",
    "links": [
     {
      "nodeId": "p006",
      "position": {
-      "yaw": "-165deg",
-      "pitch": "-10deg"
+      "yaw": 3.1518,
+      "pitch": -0.1469
      }
     },
     {
      "nodeId": "p008",
      "position": {
-      "yaw": "-50deg",
-      "pitch": "-15deg"
+      "yaw": 5.4944,
+      "pitch": -0.2225
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 6.1048,
+    "pitch": -0.1858,
+    "zoom": 0.0
+   }
   },
   {
    "id": "p008",
    "name": "Lavanderia",
-   "panorama": "media/p008/pano.jpg",
-   "thumbnail": "media/p008/thumb.jpg",
    "links": [
     {
      "nodeId": "p007",
      "position": {
-      "yaw": "140deg",
-      "pitch": "-12deg"
+      "yaw": 2.6144,
+      "pitch": -0.1168
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 2.4362,
+    "pitch": -0.1624,
+    "zoom": 0.0
+   }
   },
   {
    "id": "p009",
    "name": "Corredor",
-   "panorama": "media/p009/pano.jpg",
-   "thumbnail": "media/p009/thumb.jpg",
    "links": [
     {
      "nodeId": "p006",
      "position": {
-      "yaw": "95deg",
-      "pitch": "-10deg"
+      "yaw": 1.6581,
+      "pitch": -0.1745
      }
     },
     {
      "nodeId": "p010",
      "position": {
-      "yaw": "5deg",
-      "pitch": "-10deg"
+      "yaw": 0.4767,
+      "pitch": -0.1794
      }
     },
     {
      "nodeId": "p012",
      "position": {
-      "yaw": "-100deg",
-      "pitch": "-10deg"
+      "yaw": 4.7644,
+      "pitch": -0.1763
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 4.8073,
+    "pitch": -0.1219,
+    "zoom": 0.0
+   }
   },
   {
    "id": "p010",
    "name": "Quarto 1",
-   "panorama": "media/p010/pano.jpg",
-   "thumbnail": "media/p010/thumb.jpg",
    "links": [
     {
      "nodeId": "p009",
      "position": {
-      "yaw": "170deg",
-      "pitch": "-10deg"
+      "yaw": 2.9671,
+      "pitch": -0.1745
      }
     },
     {
      "nodeId": "p011",
      "position": {
-      "yaw": "-158deg",
-      "pitch": "-10deg"
+      "yaw": 3.7106,
+      "pitch": -0.2669
+     }
+    },
+    {
+     "nodeId": "p019",
+     "position": {
+      "yaw": 5.5275,
+      "pitch": -0.0836
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 5.5671,
+    "pitch": -0.1655,
+    "zoom": 0.0
+   }
   },
   {
    "id": "p011",
    "name": "Banheiro do quarto 1",
-   "panorama": "media/p011/pano.jpg",
-   "thumbnail": "media/p011/thumb.jpg",
    "links": [
     {
      "nodeId": "p010",
      "position": {
-      "yaw": "168deg",
-      "pitch": "-10deg"
+      "yaw": 2.9322,
+      "pitch": -0.1745
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 1.0247,
+    "pitch": -0.2883,
+    "zoom": 0.0
+   }
   },
   {
    "id": "p012",
    "name": "Corredor",
-   "panorama": "media/p012/pano.jpg",
-   "thumbnail": "media/p012/thumb.jpg",
    "links": [
     {
      "nodeId": "p009",
      "position": {
-      "yaw": "70deg",
-      "pitch": "-10deg"
+      "yaw": 1.0744,
+      "pitch": -0.1724
      }
     },
     {
      "nodeId": "p013",
      "position": {
-      "yaw": "-30deg",
-      "pitch": "-12deg"
+      "yaw": -0.5236,
+      "pitch": -0.2094
      }
     },
     {
      "nodeId": "p014",
      "position": {
-      "yaw": "-135deg",
-      "pitch": "-10deg"
+      "yaw": 4.3474,
+      "pitch": -0.1706
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 4.9732,
+    "pitch": -0.2827,
+    "zoom": 0.0
+   }
   },
   {
    "id": "p013",
    "name": "Quarto 2",
-   "panorama": "media/p013/pano.jpg",
-   "thumbnail": "media/p013/thumb.jpg",
    "links": [
     {
      "nodeId": "p012",
      "position": {
-      "yaw": "140deg",
-      "pitch": "-10deg"
+      "yaw": 2.9629,
+      "pitch": -0.2165
+     }
+    },
+    {
+     "nodeId": "p018",
+     "position": {
+      "yaw": 5.9591,
+      "pitch": -0.1126
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 6.0155,
+    "pitch": -0.0586,
+    "zoom": 0.0
+   }
   },
   {
    "id": "p014",
    "name": "Suíte",
-   "panorama": "media/p014/pano.jpg",
-   "thumbnail": "media/p014/thumb.jpg",
    "links": [
     {
      "nodeId": "p012",
      "position": {
-      "yaw": "70deg",
-      "pitch": "-10deg"
+      "yaw": 1.2217,
+      "pitch": -0.1745
      }
     },
     {
      "nodeId": "p015",
      "position": {
-      "yaw": "-40deg",
-      "pitch": "-12deg"
+      "yaw": 5.7129,
+      "pitch": -0.1775
      }
     },
     {
      "nodeId": "p016",
      "position": {
-      "yaw": "-120deg",
-      "pitch": "-12deg"
+      "yaw": 4.4046,
+      "pitch": -0.2021
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 5.0191,
+    "pitch": -0.2457,
+    "zoom": 0.0
+   }
   },
   {
    "id": "p015",
    "name": "Suíte",
-   "panorama": "media/p015/pano.jpg",
-   "thumbnail": "media/p015/thumb.jpg",
    "links": [
     {
      "nodeId": "p014",
      "position": {
-      "yaw": "95deg",
-      "pitch": "-12deg"
+      "yaw": 1.6581,
+      "pitch": -0.2094
+     }
+    },
+    {
+     "nodeId": "p017",
+     "position": {
+      "yaw": 5.7785,
+      "pitch": -0.0696
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 5.5851,
+    "pitch": -0.0819,
+    "zoom": 0.0
+   }
   },
   {
    "id": "p016",
    "name": "Banheiro da suíte",
-   "panorama": "media/p016/pano.jpg",
-   "thumbnail": "media/p016/thumb.jpg",
    "links": [
     {
      "nodeId": "p014",
      "position": {
-      "yaw": "-165deg",
-      "pitch": "-10deg"
+      "yaw": 3.6794,
+      "pitch": -0.1771
      }
     }
-   ]
+   ],
+   "view": {
+    "yaw": 4.9363,
+    "pitch": -0.1128,
+    "zoom": 0.0
+   }
+  },
+  {
+   "id": "p017",
+   "name": "Vista suite",
+   "links": [],
+   "view": {
+    "yaw": 0.9925,
+    "pitch": -0.0541,
+    "zoom": 0.0
+   }
+  },
+  {
+   "id": "p018",
+   "name": "Vista Escritorio Cris",
+   "links": [],
+   "view": {
+    "yaw": 6.1965,
+    "pitch": -0.2803,
+    "zoom": 0.0
+   }
+  },
+  {
+   "id": "p019",
+   "name": "Vista Studio Gui",
+   "links": [],
+   "view": {
+    "yaw": 6.0443,
+    "pitch": -0.35,
+    "zoom": 0.0
+   }
   }
  ],
  "extras": [

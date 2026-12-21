@@ -322,6 +322,7 @@
         </select>
         <div class="row">
           <button type="button" data-acao="ver" data-i="${i}">Mostrar</button>
+          <button type="button" data-acao="ir" data-i="${i}">Ir</button>
           <button type="button" data-acao="mover" data-i="${i}">Mover</button>
           <button type="button" data-acao="excluir" data-i="${i}" class="danger">Excluir</button>
         </div>
@@ -405,6 +406,8 @@
       selSeta = i;
       viewer.animate({ yaw: n.links[i].yaw, pitch: n.links[i].pitch, speed: '8rpm' });
       desenhar(); desenharSetas();
+    } else if (b.dataset.acao === 'ir') {
+      irPara(n.links[i].nodeId);
     } else if (b.dataset.acao === 'mover') {
       selSeta = i;
       desenharSetas();

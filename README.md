@@ -13,7 +13,9 @@ Plataforma para publicar fotos 360 (Insta360 X6) e tours virtuais que podem ser 
 
 Na `viewer.html`, a capa aparece automaticamente quando a página está dentro de um iframe. `?capa=1` força a capa e `?capa=0` abre o tour direto. O campo opcional `"capa"` no `tour.json` escolhe outra imagem de capa (o padrão é a miniatura do primeiro cômodo).
 
-Próximos passos: painel privado de upload (passo 3), hospedagem gratuita (passo 4).
+- `editor.html?tour=<id>`: editor privado do tour. Clicando na foto, cria, move e apaga setas; renomeia cômodos; define o ponto inicial; inclui no tour as fotos listadas em `"extras"` no `tour.json`. Dentro do Claude, as mudanças ficam no banco de dados do artifact; fora dele, ficam só no navegador (provisório até o passo 4).
+
+Próximos passos: envio de fotos novas pelo painel e hospedagem gratuita (passo 4).
 
 ## Preparar as fotos
 

@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor do tour</title>
+  <meta name="claude:search" content="Editor privado de tour virtual 360. Mostra a foto panorâmica de um ponto do imóvel e uma lista dos pontos agrupados por cômodo. O dono clica na foto para criar, mover ou apagar as setas que levam a outros pontos, renomeia cômodos e inclui novas fotos no tour.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
+      "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.module.js",
+      "@photo-sphere-viewer/markers-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.module.js"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f4f5f7, #15171a);
+      --panel: light-dark(#ffffff, #1f2226);
+      --ink: light-dark(#1b1e22, #eceef1);
+      --muted: light-dark(#5d6570, #a2a9b3);
+      --line: light-dark(#dde1e6, #33383f);
+      --accent: light-dark(#0b63d6, #5aa2ff);
+      --accent-ink: #fff;
+      --danger: light-dark(#c42b2b, #ff7b7b);
+      --warn-bg: light-dark(#fff4d6, #3a3120);
+    }
+    :root[data-theme=light] { color-scheme: light }
+    :root[data-theme=dark] { color-scheme: dark }
+    * { box-sizing: border-box; min-width: 0 }
+    html, body { height: 100% }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, sans-serif; overflow: hidden }
+    .app { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr); height: 100% }
+    header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line) }
+    header h1 { font-size: 17px; margin: 0; margin-inline-end: auto }
+    .modes { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+    .modes button { border: 0; border-radius: 0; background: transparent; color: var(--ink); min-height: 36px; padding: 0 14px }
+    .modes button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink) }
+    #status { color: var(--muted); font-size: 13px }
+    .stage { position: relative; background: #000 }
+    #viewer { position: absolute; inset: 0 }
+    #aviso { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 100; background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 8px; font-weight: 600; box-shadow: 0 2px 10px rgba(0,0,0,.35); display: flex; gap: 10px; align-items: center; max-width: calc(100% - 32px) }
+    #aviso[hidden] { display: none }
+    #aviso button { background: rgba(255,255,255,.2); color: #fff; border: 0; min-height: 30px }
+    aside { background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; padding: 16px; display: grid; gap: 20px; align-content: start }
+    h2 { font-size: 13px; color: var(--muted); font-weight: 600; margin: 0 0 8px }
+    label { display: block; font-weight: 600; margin-bottom: 4px }
+    input, select { width: 100%; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink) }
+    button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; min-height: 36px; padding: 0 12px }
+    button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600 }
+    button.danger { color: var(--danger) }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+    .setas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none }
+    .setas li { border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px }
+    .setas li.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) }
+    .falta { background: var(--warn-bg); border-radius: 8px; padding: 8px 10px; font-size: 13px }
+    .comodo { margin-bottom: 10px }
+    .comodo b { display: block; font-size: 14px; margin-bottom: 4px }
+    .pontos { display: flex; flex-wrap: wrap; gap: 6px }
+    .pontos button { min-height: 32px; padding: 0 10px; font-size: 13px }
+    .pontos button[aria-current=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
+    .nota { color: var(--muted); font-size: 13px; margin: 6px 0 0 }
+    .edit-only[hidden] { display: none !important }
+    /* Seta no estilo das setas do tour */
+    .seta { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.18); border: 3px solid rgba(255,255,255,.9); box-shadow: 0 0 12px rgba(0,0,0,.45); display: grid; place-items: center; cursor: pointer; transition: transform .15s }
+    .seta:hover { transform: scale(1.1) }
+    .seta svg { width: 26px; height: 26px }
+    .seta.sel { border-color: #ffd23f; background: rgba(255,210,63,.35) }
+    @media (max-width: 760px) {
+      body { overflow: auto }
+      .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 60vh auto; height: auto }
+      aside { border-left: 0; border-top: 1px solid var(--line) }
+    }
+    @media (prefers-reduced-motion: reduce) { .seta { transition: none } }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="titulo">Editor do tour</h1>
+    <div class="modes" role="group" aria-label="Modo">
+      <button id="modoEditar" type="button" aria-pressed="true">Editar</button>
+      <button id="modoVer" type="button" aria-pressed="false">Visualizar</button>
+    </div>
+    <span id="status" role="status">Carregando…</span>
+  </header>
+  <div class="stage">
+    <div id="viewer"></div>
+    <div id="aviso" hidden><span id="avisoTxt"></span><button id="avisoCancelar" type="button">Cancelar</button></div>
+  </div>
+  <aside>
+    <section class="edit-only" id="secPonto">
+      <h2>Ponto atual</h2>
+      <label for="nomeComodo">Cômodo</label>
+      <input id="nomeComodo" list="listaComodos" autocomplete="off">
+      <datalist id="listaComodos"></datalist>
+      <p class="nota">Fotos com o mesmo nome de cômodo ficam agrupadas, e o nome aparece na barra de baixo do tour.</p>
+      <div class="row" style="margin-top:10px">
+        <button id="btnInicio" type="button">Começar o tour aqui</button>
+        <button id="btnTirar" type="button" class="danger">Tirar do tour</button>
+      </div>
+      <p class="nota" id="notaInicio"></p>
+    </section>
+
+    <section class="edit-only" id="secSetas">
+      <h2>Setas deste ponto</h2>
+      <ul class="setas" id="setas"></ul>
+      <div id="faltas"></div>
+      <button id="btnNova" type="button" class="primary" style="margin-top:10px">+ Nova seta</button>
+      <p class="nota">Para mover uma seta, clique em "Mover" e depois clique no novo lugar da foto.</p>
+    </section>
+
+    <section>
+      <h2>Pontos do tour</h2>
+      <div id="comodos"></div>
+    </section>
+
+    <section class="edit-only" id="secFora">
+      <h2>Fotos fora do tour</h2>
+      <div id="fora"></div>
+    </section>
+  </aside>
+</div>
+
+<script type="module">
+{
+  const { Viewer } = await import('@photo-sphere-viewer/core');
+  const { MarkersPlugin } = await import('@photo-sphere-viewer/markers-plugin');
+
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const tourId = (params.get('tour') || 'aires').replace(/[^a-z0-9-]/gi, '');
+  const base = `tours/${tourId}/`;
+  const panoUrl = (id) => `${base}media/${id}/pano.jpg`;
+  const deg = (v) => (typeof v === 'number' ? v : parseFloat(v) * Math.PI / 180);
+  const SETA_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg>';
+
+  // ---------- dados ----------
+  let tour;          // { title, start, nodes:[{id,name,links:[{nodeId,yaw,pitch}]}], extras:[ids] }
+  let atual = null;  // id do ponto mostrado
+  let modo = 'editar';
+  let pendente = null; // { tipo:'nova' } | { tipo:'mover', i }
+  let selSeta = -1;
+
+  function normalizar(t) {
+    return {
+      title: t.title || 'Tour 360',
+      start: t.start,
+      nodes: (t.nodes || []).map((n) => ({
+        id: n.id,
+        name: n.name || '',
+        links: (n.links || []).map((l) => ({
+          nodeId: l.nodeId,
+          yaw: deg(l.yaw ?? l.position?.yaw ?? 0),
+          pitch: deg(l.pitch ?? l.position?.pitch ?? 0),
+        })),
+      })),
+      extras: t.extras || [],
+    };
+  }
+  const no = (id) => tour.nodes.find((n) => n.id === id);
+  const rotulo = (id) => {
+    const n = no(id);
+    return `${n?.name || 'Sem nome'} (${id.replace(/^p/, '')})`;
+  };
+
+  // ---------- onde guardar ----------
+  // No Claude: banco de dados do próprio artifact. Fora dele: só neste navegador.
+  let db = null;
+  const store = {
+    async load() {
+      try {
+        db = await Promise.race([window.claude?.use?.('db'), new Promise((r) => setTimeout(() => r(null), 10000))]);
+      } catch { db = null; }
+      if (db) {
+        const snap = await db.doc(`tours/${tourId}`).get();
+        if (snap.exists) return snap.data().tour;
+        return null;
+      }
+      try { const s = localStorage.getItem('tour-' + tourId); return s ? JSON.parse(s) : null; } catch { return null; }
+    },
+    async save(t) {
+      if (db) return db.doc(`tours/${tourId}`).set({ tour: t, salvoEm: new Date().toISOString() });
+      localStorage.setItem('tour-' + tourId, JSON.stringify(t));
+    },
+  };
+
+  let timer = null, salvando = Promise.resolve();
+  function alterado() {
+    $('status').textContent = 'Salvando…';
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const copia = JSON.parse(JSON.stringify(tour));
+      salvando = salvando.then(() => store.save(copia))
+        .then(() => { $('status').textContent = 'Todas as mudanças salvas'; })
+        .catch((e) => { console.error(e); $('status').textContent = 'Não foi possível salvar. Tente de novo.'; });
+    }, 600);
+    desenhar();
+  }
+
+  // ---------- visualizador ----------
+  const viewer = new Viewer({
+    container: 'viewer',
+    loadingTxt: 'Carregando…',
+    defaultZoomLvl: 0,
+    navbar: ['zoom', 'move', 'caption', 'fullscreen'],
+    lang: { zoom: 'Zoom', zoomOut: 'Diminuir zoom', zoomIn: 'Aumentar zoom', moveUp: 'Para cima', moveDown: 'Para baixo', moveLeft: 'Para a esquerda', moveRight: 'Para a direita', fullscreen: 'Tela cheia', close: 'Fechar', twoFingers: 'Use dois dedos para navegar', ctrlZoom: 'Use Ctrl + rolagem para dar zoom', loadError: 'Não foi possível carregar a foto' },
+    plugins: [[MarkersPlugin, {}]],
+  });
+  window.psv = viewer;
+  const markers = viewer.getPlugin(MarkersPlugin);
+
+  function desenharSetas() {
+    markers.clearMarkers();
+    const n = no(atual);
+    if (!n) return;
+    n.links.forEach((l, i) => {
+      const el = document.createElement('div');
+      el.className = 'seta' + (modo === 'editar' && i === selSeta ? ' sel' : '');
+      el.innerHTML = SETA_SVG;
+      markers.addMarker({ id: 'seta-' + i, position: { yaw: l.yaw, pitch: l.pitch }, element: el, size: { width: 56, height: 56 }, anchor: 'center center', data: { i } });
+    });
+  }
+
+  async function irPara(id, opts = {}) {
+    if (!no(id)) return;
+    const mudou = id !== atual;
+    atual = id;
+    selSeta = -1;
+    cancelarPendente();
+    desenhar();
+    if (mudou) {
+      markers.clearMarkers();
+      await viewer.setPanorama(panoUrl(id), { caption: no(id).name, transition: opts.transition ?? true, position: opts.position });
+    }
+    viewer.setOption('caption', no(id).name || '');
+    desenharSetas();
+  }
+
+  markers.addEventListener('select-marker', ({ marker }) => {
+    const i = marker.data.i;
+    const l = no(atual).links[i];
+    if (modo === 'ver') {
+      irPara(l.nodeId, { position: undefined });
+    } else if (!pendente) {
+      selSeta = i;
+      desenhar();
+      desenharSetas();
+    }
+  });
+
+  viewer.addEventListener('click', ({ data }) => {
+    if (modo !== 'editar' || !pendente || data.rightclick) return;
+    const n = no(atual);
+    const pos = { yaw: data.yaw, pitch: data.pitch };
+    if (pendente.tipo === 'nova') {
+      const destino = tour.nodes.find((x) => x.id !== atual && !n.links.some((l) => l.nodeId === x.id)) || tour.nodes.find((x) => x.id !== atual);
+      if (!destino) { cancelarPendente(); return; }
+      n.links.push({ nodeId: destino.id, ...pos });
+      selSeta = n.links.length - 1;
+    } else {
+      Object.assign(n.links[pendente.i], pos);
+      selSeta = pendente.i;
+    }
+    cancelarPendente();
+    alterado();
+    desenharSetas();
+    const sel = document.querySelector(`#setas li[data-i="${selSeta}"] select`);
+    if (sel) sel.focus();
+  });
+
+  // ---------- modo de colocar seta ----------
+  function pedirClique(p, texto) {
+    pendente = p;
+    $('avisoTxt').textContent = texto;
+    $('aviso').hidden = false;
+    viewer.container.style.cursor = 'crosshair';
+  }
+  function cancelarPendente() {
+    pendente = null;
+    $('aviso').hidden = true;
+    viewer.container.style.cursor = '';
+  }
+  $('avisoCancelar').addEventListener('click', cancelarPendente);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') cancelarPendente(); });
+
+  // ---------- painel ----------
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function desenhar() {
+    const n = no(atual);
+    $('titulo').textContent = tour.title;
+    // ponto atual
+    if (n && document.activeElement !== $('nomeComodo')) $('nomeComodo').value = n.name;
+    const nomes = [...new Set(tour.nodes.map((x) => x.name).filter(Boolean))];
+    $('listaComodos').innerHTML = nomes.map((x) => `<option value="${esc(x)}"></option>`).join('');
+    $('notaInicio').textContent = tour.start === atual ? 'O tour começa neste ponto.' : '';
+    $('btnInicio').disabled = tour.start === atual;
+    $('btnTirar').disabled = tour.nodes.length <= 1;
+
+    // setas
+    const outros = tour.nodes.filter((x) => x.id !== atual);
+    $('setas').innerHTML = n && n.links.length ? n.links.map((l, i) => `
+      <li data-i="${i}" class="${i === selSeta ? 'sel' : ''}">
+        <label for="dest-${i}" style="font-weight:400;margin:0">Seta ${i + 1} leva para</label>
+        <select id="dest-${i}" data-acao="destino" data-i="${i}">
+          ${outros.map((x) => `<option value="${esc(x.id)}" ${x.id === l.nodeId ? 'selected' : ''}>${esc(rotulo(x.id))}</option>`).join('')}
+        </select>
+        <div class="row">
+          <button type="button" data-acao="ver" data-i="${i}">Mostrar</button>
+          <button type="button" data-acao="mover" data-i="${i}">Mover</button>
+          <button type="button" data-acao="excluir" data-i="${i}" class="danger">Excluir</button>
+        </div>
+      </li>`).join('') : '<li class="nota" style="border:0;padding:0">Este ponto ainda não tem setas.</li>';
+
+    // pontos que levam para cá mas não têm seta de volta
+    const semVolta = n ? tour.nodes.filter((x) => x.id !== atual && x.links.some((l) => l.nodeId === atual) && !n.links.some((l) => l.nodeId === x.id)) : [];
+    $('faltas').innerHTML = semVolta.length ? `<p class="falta" style="margin:10px 0 0">Estes pontos têm seta para cá, mas daqui não há seta de volta: ${semVolta.map((x) => esc(rotulo(x.id))).join(', ')}.</p>` : '';
+
+    // lista por cômodo
+    const grupos = new Map();
+    for (const x of tour.nodes) {
+      const k = x.name || 'Sem nome';
+      if (!grupos.has(k)) grupos.set(k, []);
+      grupos.get(k).push(x);
+    }
+    $('comodos').innerHTML = [...grupos].map(([nome, pts]) => `
+      <div class="comodo"><b>${esc(nome)}</b><div class="pontos">
+        ${pts.map((x) => `<button type="button" data-ir="${esc(x.id)}" aria-current="${x.id === atual}">Foto ${esc(x.id.replace(/^p/, ''))}${x.id === tour.start ? ' (início)' : ''}</button>`).join('')}
+      </div></div>`).join('');
+
+    // fotos fora do tour
+    const fora = tour.extras.filter((id) => !no(id));
+    $('fora').innerHTML = fora.length ? fora.map((id) => `
+      <div class="row" style="margin-bottom:8px"><span style="margin-inline-end:auto">Foto ${esc(id.replace(/^p/, ''))}</span>
+      <button type="button" data-espiar="${esc(id)}">Ver</button>
+      <button type="button" class="primary" data-incluir="${esc(id)}">Incluir</button></div>`).join('')
+      : '<p class="nota" style="margin:0">Todas as fotos já estão no tour.</p>';
+  }
+
+  $('nomeComodo').addEventListener('input', (e) => {
+    no(atual).name = e.target.value;
+    viewer.setOption('caption', e.target.value);
+    alterado();
+  });
+  $('btnInicio').addEventListener('click', () => { tour.start = atual; alterado(); });
+  $('btnTirar').addEventListener('click', () => {
+    const id = atual;
+    if ($('btnTirar').dataset.confirmar !== id) {
+      $('btnTirar').dataset.confirmar = id;
+      $('btnTirar').textContent = 'Confirmar: tirar do tour';
+      return;
+    }
+    delete $('btnTirar').dataset.confirmar;
+    $('btnTirar').textContent = 'Tirar do tour';
+    tour.nodes = tour.nodes.filter((x) => x.id !== id);
+    tour.nodes.forEach((x) => { x.links = x.links.filter((l) => l.nodeId !== id); });
+    if (!tour.extras.includes(id)) tour.extras.push(id);
+    if (tour.start === id) tour.start = tour.nodes[0].id;
+    alterado();
+    irPara(tour.start);
+  });
+  $('btnNova').addEventListener('click', () => {
+    if (tour.nodes.length < 2) return;
+    pedirClique({ tipo: 'nova' }, 'Clique na foto onde a nova seta deve ficar');
+  });
+
+  $('setas').addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.dataset.acao === 'destino') {
+      no(atual).links[+t.dataset.i].nodeId = t.value;
+      selSeta = +t.dataset.i;
+      alterado();
+    }
+  });
+  $('setas').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const i = +b.dataset.i;
+    const n = no(atual);
+    if (b.dataset.acao === 'ver') {
+      selSeta = i;
+      viewer.animate({ yaw: n.links[i].yaw, pitch: n.links[i].pitch, speed: '8rpm' });
+      desenhar(); desenharSetas();
+    } else if (b.dataset.acao === 'mover') {
+      selSeta = i;
+      desenharSetas();
+      pedirClique({ tipo: 'mover', i }, `Clique no novo lugar da seta ${i + 1}`);
+    } else if (b.dataset.acao === 'excluir') {
+      n.links.splice(i, 1);
+      selSeta = -1;
+      alterado();
+      desenharSetas();
+    }
+  });
+
+  $('comodos').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ir]');
+    if (b) irPara(b.dataset.ir);
+  });
+  $('fora').addEventListener('click', async (e) => {
+    const ver = e.target.closest('[data-espiar]');
+    const inc = e.target.closest('[data-incluir]');
+    if (ver) {
+      atual = null;
+      markers.clearMarkers();
+      await viewer.setPanorama(panoUrl(ver.dataset.espiar), { caption: 'Foto fora do tour (só para ver)' });
+      desenhar();
+    }
+    if (inc) {
+      const id = inc.dataset.incluir;
+      tour.nodes.push({ id, name: '', links: [] });
+      alterado();
+      await irPara(id);
+      $('nomeComodo').focus();
+    }
+  });
+
+  function setModo(m) {
+    modo = m;
+    cancelarPendente();
+    selSeta = -1;
+    $('modoEditar').setAttribute('aria-pressed', m === 'editar');
+    $('modoVer').setAttribute('aria-pressed', m === 'ver');
+    document.querySelectorAll('.edit-only').forEach((el) => { el.hidden = m !== 'editar'; });
+    if (!no(atual)) irPara(tour.start);
+    desenhar();
+    desenharSetas();
+  }
+  $('modoEditar').addEventListener('click', () => setModo('editar'));
+  $('modoVer').addEventListener('click', () => setModo('ver'));
+
+  // ---------- início ----------
+  let padrao;
+  try {
+    const res = await fetch(base + 'tour.json');
+    padrao = await res.json();
+  } catch {
+    $('status').textContent = 'Não foi possível carregar este tour.';
+    throw new Error('tour.json');
+  }
+  let salvo = null;
+  try { salvo = await store.load(); } catch (e) { console.error(e); }
+  tour = normalizar(salvo || padrao);
+  for (const id of normalizar(padrao).extras) if (!tour.extras.includes(id) && !no(id)) tour.extras.push(id);
+  $('status').textContent = salvo ? 'Mudanças salvas carregadas' : (db ? 'Pronto para editar' : 'Pronto (as mudanças ficam só neste navegador)');
+  await irPara(tour.start || tour.nodes[0].id, { transition: false });
+}
+</script>
+</body>
+</html>

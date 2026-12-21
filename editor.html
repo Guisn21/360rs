@@ -101,6 +101,11 @@
       <datalist id="listaComodos"></datalist>
       <p class="nota">Fotos com o mesmo nome de cômodo ficam agrupadas, e o nome aparece na barra de baixo do tour.</p>
       <div class="row" style="margin-top:10px">
+        <button id="btnVista" type="button" class="primary">Usar esta vista como inicial</button>
+        <button id="btnVistaVer" type="button">Voltar à vista inicial</button>
+      </div>
+      <p class="nota" id="notaVista"></p>
+      <div class="row" style="margin-top:10px">
         <button id="btnInicio" type="button">Começar o tour aqui</button>
         <button id="btnTirar" type="button" class="danger">Tirar do tour</button>
       </div>
@@ -154,6 +159,7 @@
       nodes: (t.nodes || []).map((n) => ({
         id: n.id,
         name: n.name || '',
+        ...(n.view ? { view: { yaw: deg(n.view.yaw), pitch: deg(n.view.pitch), zoom: n.view.zoom ?? 0 } } : {}),
         links: (n.links || []).map((l) => ({
           nodeId: l.nodeId,
           yaw: deg(l.yaw ?? l.position?.yaw ?? 0),
@@ -236,7 +242,8 @@
     desenhar();
     if (mudou) {
       markers.clearMarkers();
-      await viewer.setPanorama(panoUrl(id), { caption: no(id).name, transition: opts.transition ?? true, position: opts.position });
+      const v = no(id).view;
+      await viewer.setPanorama(panoUrl(id), { caption: no(id).name, transition: opts.transition ?? true, position: v ? { yaw: v.yaw, pitch: v.pitch } : { yaw: 0, pitch: 0 }, zoom: v ? v.zoom : 0 });
     }
     viewer.setOption('caption', no(id).name || '');
     desenharSetas();
@@ -246,7 +253,7 @@
     const i = marker.data.i;
     const l = no(atual).links[i];
     if (modo === 'ver') {
-      irPara(l.nodeId, { position: undefined });
+      irPara(l.nodeId);
     } else if (!pendente) {
       selSeta = i;
       desenhar();
@@ -301,6 +308,8 @@
     $('listaComodos').innerHTML = nomes.map((x) => `<option value="${esc(x)}"></option>`).join('');
     $('notaInicio').textContent = tour.start === atual ? 'O tour começa neste ponto.' : '';
     $('btnInicio').disabled = tour.start === atual;
+    $('notaVista').textContent = n?.view ? 'Esta foto já tem uma vista inicial. Gire a foto e clique de novo para trocar.' : 'Gire a foto até a vista que o visitante deve ver ao chegar aqui e clique no botão.';
+    $('btnVistaVer').disabled = !n?.view;
     $('btnTirar').disabled = tour.nodes.length <= 1;
 
     // setas
@@ -347,6 +356,15 @@
     no(atual).name = e.target.value;
     viewer.setOption('caption', e.target.value);
     alterado();
+  });
+  $('btnVista').addEventListener('click', () => {
+    const pos = viewer.getPosition();
+    no(atual).view = { yaw: pos.yaw, pitch: pos.pitch, zoom: viewer.getZoomLevel() };
+    alterado();
+  });
+  $('btnVistaVer').addEventListener('click', () => {
+    const v = no(atual).view;
+    if (v) viewer.animate({ yaw: v.yaw, pitch: v.pitch, zoom: v.zoom, speed: '8rpm' });
   });
   $('btnInicio').addEventListener('click', () => { tour.start = atual; alterado(); });
   $('btnTirar').addEventListener('click', () => {
